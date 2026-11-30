@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amber Heart 部署清单</title>
+<style>
+:root{--ink:#1a1a1a;--paper:#faf8f3;--blue:#1b39d6;--line:#d8d3c7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 -apple-system,"PingFang SC","Noto Sans SC",sans-serif}
+main{max-width:680px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:26px;line-height:1.35;margin:0 0 6px;letter-spacing:-.02em}
+.sub{color:#777;font-size:13px;margin:0 0 26px}
+h2{font-size:18px;margin:34px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h2 span{color:var(--blue);font-weight:400;margin-right:8px}
+p{margin:10px 0}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{background:#16181d;color:#e8e6df;padding:14px 16px;border-radius:10px;overflow-x:auto;font-size:14px;line-height:1.6}
+pre b{color:#8fd6a8;font-weight:400}
+.tip{background:#fff;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:8px;padding:12px 14px;margin:14px 0;font-size:14px}
+.warn{border-left-color:#e4572e}
+ul{padding-left:20px}
+li{margin:6px 0}
+.tag{display:inline-block;background:var(--ink);color:#fff;font-size:12px;padding:2px 8px;border-radius:20px;vertical-align:middle;margin-left:6px}
+</style>
+</head>
+<body><main>
+<h1>Amber Heart · 琥珀之心<br>手机端部署清单</h1>
+<p class="sub">给 AI 伴侣一套会长大的记忆 · 一次性 30 分钟可以装完</p>
+
+<div class="tip warn"><b>先说清楚：</b>这不是网页，是一台 24 小时运行的服务。要有服务器、域名和模型 Key，手机才能通过 https 连上去。GitHub Pages 装不了。</div>
+
+<h2><span>00</span>你要准备三样东西</h2>
+<ul>
+<li><b>服务器</b>：2GB 内存的 Ubuntu/Debian VPS（约 ¥15–30/月）。推荐海外机房，模型接口更通。</li>
+<li><b>域名</b>：最省事的办法是用 <b>duckdns.org</b> 免费领一个 <code>xxx.duckdns.org</code>，把它的 IP 填成你服务器的 IP 就行。</li>
+<li><b>模型 Key</b>：OpenRouter / DeepSeek 官方 之类，一个就够（嵌入和对话可以共用一个）。</li>
+</ul>
+
+<h2><span>01</span>买服务器 + 记下 IP</h2>
+<p>付款后在控制台找到 <b>IP 地址</b> 和 <b>root 密码</b>，再打开「网页终端 / Web Console」（不用装 SSH 软件，手机浏览器就能进）。</p>
+
+<h2><span>02</span>域名指向服务器</h2>
+<p>duckdns.org 登录 → 建一个子域名 → 在 <b>current ip</b> 里填服务器 IP → 保存。</p>
+<div class="tip">用自己买的域名时：加一条 <code>A 记录</code> 指向服务器 IP，Cloudflare 上先设「仅 DNS」灰云。</div>
+
+<h2><span>03</span>一条命令装完</h2>
+<p>在网页终端里粘这一行，回车：</p>
+<pre>curl -fsSL https://fu0830.github.io/amber-setup/setup.sh | bash</pre>
+<p>脚本会依次问你 7 个问题，回车即用推荐值：</p>
+<ul>
+<li>① 域名：<code>xxx.duckdns.org</code></li>
+<li>② 接口地址：默认 <code>https://openrouter.ai/api/v1</code></li>
+<li>③ 嵌入 Key：粘贴你的</li>
+<li>④ 对话 Key：回车＝沿用上一个</li>
+<li>⑤ 管理密码：<b>15 个字符以上</b>，记牢</li>
+<li>⑥ 时区：默认 Asia/Shanghai</li>
+<li>⑦ 国内服务器填 PyPI 镜像 <code>https://mirrors.cloud.tencent.com/pypi/simple</code>，海外直接回车</li>
+</ul>
+<div class="tip">看到「完成」和 <code>docker compose ps</code> 里 app、db 都是 healthy 就成功了。首次构建几分钟。</div>
+
+<h2><span>04</span>手机打开管理网页</h2>
+<p>浏览器访问 <code>https://你的域名</code>（证书刚申请可能要等几十秒）→ 用你设的密码登录 → 填你和 AI 的名字 → 创建空间。</p>
+<p>然后在 <b>设置 → 访问钥匙</b> 里生成钥匙；建议 Safari 分享 →「添加到主屏幕」，以后像 App 一样打开。</p>
+
+<h2><span>05</span>把聊天 App 接上</h2>
+<ul>
+<li>接口地址：<code>https://你的域名/v1</code></li>
+<li>API Key：上一步生成的访问钥匙</li>
+<li>拉取模型列表 → 选你的主聊天模型</li>
+</ul>
+<div class="tip warn">接上后请关掉聊天 App 自带的「记忆」和「对话总结」；如果记忆库里填了人设，它会替换 App 的角色卡和世界书。</div>
+
+<h2><span>06</span>以后怎么升级</h2>
+<pre>cd /opt/amber-heart-memory && git pull && bash install.sh</pre>
+<p>重复运行同一个命令也行，脚本检测到已有配置会自动走升级模式，数据不丢。</p>
+
+<h2><span>常见卡住的地方</h2>
+<ul>
+<li><b>证书申请失败</b>：域名还没解析到本机，或 80/443 端口没在防火墙放行。</li>
+<li><b>报 key 不对</b>：先看 <code>docker compose logs app</code>，脚本会中文提示是哪类模型不通。</li>
+<li><b>国内服务器拉镜像慢</b>：在 <code>/etc/docker/daemon.json</code> 配镜像加速后重启 docker。</li>
+<li><b>手机连不上</b>：确认地址是 <code>https://</code>，不是 http。</li>
+</ul>
+</main></body></html>
